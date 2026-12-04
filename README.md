@@ -1,86 +1,21 @@
-# 📰 RSS 每日摘要 - GitHub Actions 版
+# 📰 RSS 每日摘要 - GitHub Actions 版（当前已手动停用）
 
-零成本、免维护的 RSS 推送方案，使用 GitHub Actions 定时运行。
+> **运行状态**：本仓库的定时工作流（`.github/workflows/rss-digest.yml`）当前处于 **`disabled_manually`** 停用状态。AI 资讯日报已迁移至独立仓库 [SuperAvenger/ai-news-daily](https://github.com/SuperAvenger/ai-news-daily)，**请勿直接重新启用本工作流**，以免与 AI 资讯日报在 07:00 产生重复推送。
 
-## 功能
+## 原有功能与配置说明
 
-- ✅ 每天早上 8:00 自动抓取 RSS
-- ✅ 按分类整理（AI 资讯、科技资讯等）
-- ✅ 推送到飞书（支持其他平台）
-- ✅ 零服务器成本（GitHub 免费额度）
+- 原定时计划：`.github/workflows/rss-digest.yml` 配置 `cron: '0 23 * * *'`（北京时间 `07:00`）。
+- 入口脚本：`scripts/fetch_and_push.py`，数据源定义于 `config/feeds.json`（AI、科技、财经、国际、通信、审计共 6 类 20 源）。
+- GitHub Secrets（仅名称，严禁写入代码或文档）：`FEISHU_WEBHOOK`、`KIMI_API_KEY`。
 
-## 快速开始
+## 安全与仓库卫生约定
 
-### 1. Fork 本项目
+1. **严禁硬编码密钥或飞书 Webhook**：`test_webhook.py` 仅从环境变量 `FEISHU_WEBHOOK` 读取，且默认 dry-run（须显式传 `--send` 才会发出请求）。
+2. 如需彻底退役本仓库，建议确认不再使用后清理仓库残留 Secrets 并将仓库设为 Archived。
+3. 严禁提交 `__pycache__/` 或 `.pyc` 编译缓存文件。
 
-点击右上角 **Fork** 按钮
+## 本地验证（只读安全检查）
 
-### 2. 配置 RSS 源
-
-编辑 `config/feeds.json`，添加你想订阅的源：
-
-```json
-{
-  "feeds": [
-    {
-      "name": "量子位",
-      "url": "https://www.qbitai.com/rss",
-      "category": "AI 资讯"
-    }
-  ]
-}
+```bash
+python -m unittest discover -s tests -v
 ```
-
-### 3. 配置飞书 Webhook
-
-1. 在飞书群添加机器人 → 复制 Webhook 地址
-2. 在 GitHub 仓库 → Settings → Secrets and variables → Actions
-3. 新建 Secret：
-   - Name: `FEISHU_WEBHOOK`
-   - Value: `https://open.feishu.cn/open-apis/bot/v2/hook/xxxxxx`
-
-### 4. 启用 Actions
-
-1. 进入 Actions 标签页
-2. 点击 "I understand my workflows, go ahead and enable them"
-3. 手动运行一次 "Daily RSS Digest" 测试
-
-## 自定义
-
-### 修改推送时间
-
-编辑 `.github/workflows/rss-digest.yml`：
-
-```yaml
-schedule:
-  # 每天早上 8:00 (北京时间 = UTC 0:00)
-  - cron: '0 0 * * *'
-```
-
-### 添加更多 RSS 源
-
-编辑 `config/feeds.json`，推荐源：
-
-| 分类 | 源 | URL |
-|------|-----|-----|
-| AI | 量子位 | `https://www.qbitai.com/rss` |
-| AI | 机器之心 | `https://www.jiqizhixin.com/rss` |
-| AI | OpenAI | `https://openai.com/blog/rss.xml` |
-| 科技 | 36 氪 | `https://36kr.com/feed` |
-| 科技 | 钛媒体 | `https://www.tmtpost.com/rss.xml` |
-| 科技 | 少数派 | `https://sspai.com/feed` |
-| 科技 | TechCrunch | `https://techcrunch.com/feed/` |
-
-### 推送到其他平台
-
-修改 `scripts/fetch_and_push.py` 中的 `push_to_feishu()` 函数即可。
-
-## 成本
-
-- GitHub Actions：每月 2000 分钟免费（本项目每次运行<1 分钟，每天 1 次 = 每月 30 分钟）
-- 服务器：$0
-- 维护：几乎为零
-
-## 许可证
-
-MIT
